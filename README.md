@@ -143,11 +143,13 @@ every deployment and no secret lives in it. With `Config.load(kinds, env_prefix=
 SHOP__SHOP__CURRENCY=PEN                       # [shop] currency = "PEN"
 SHOP__SERVER__PORT=8080                        # read as TOML: a number
 SHOP__SESSION__SECRET__FILE=/run/secrets/key   # [session] secret = the file's contents
+```
+
 ``` Adding a module never means touching the kernel's configuration.
 The file is checked strictly: **a table no module declares, or an unknown key inside one,
 stops the service at boot** instead of being ignored. A misspelt section is found the
 moment you deploy, not the day its value matters.
-
+```
 ### Events between modules
 
 One module announces something and any other acts on it; the one that announces never
