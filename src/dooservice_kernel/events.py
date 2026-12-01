@@ -44,17 +44,22 @@ class Events:
     def name_of(kind: type) -> str:
         return f"{kind.__module__}.{kind.__qualname__}"
 
-    async def publish(self, event: object) -> None:
-        await self.deliver(event)
+    async def publish(self, event: object) -> bool:
+        """Whether every handler here took it; the outbox offers it again when one did not."""
+        handled = await self.deliver(event)
         if self.bridge is not None:
             await self.bridge.send(self.name_of(type(event)), msgspec.json.encode(event))
+        return handled
 
-    async def deliver(self, event: object) -> None:
+    async def deliver(self, event: object) -> bool:
+        handled = True
         for module, handler in self.handlers.get(type(event), ()):
             try:
                 await handler(event)
             except Exception:
                 log.exception("%s could not handle %s", module, type(event).__name__)
+                handled = False
+        return handled
 
     async def received(self, name: str, payload: bytes) -> None:
         """An event another process published; one nobody here subscribes to is dropped."""
