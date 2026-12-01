@@ -1,7 +1,9 @@
+"""The kernel's own constants. A module's live in that module."""
+
+from __future__ import annotations
+
 from pathlib import Path
 from string import ascii_letters, ascii_lowercase, digits
-
-"""The kernel's own constants. A module's live in that module."""
 
 REQUEST_ID_HEADER = "X-Request-Id"
 OAUTH_STATE_TTL_SECONDS = 600
