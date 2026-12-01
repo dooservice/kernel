@@ -2,6 +2,25 @@
 
 All notable changes to `dooservice-kernel` are documented here.
 
+## [0.6.0] — 2026-12-01
+
+### Changed
+- `Events.publish` answers whether every handler here took the event. Code that ignores
+  the answer keeps working.
+- `kernel_outbox` has two new columns, `attempts` and `available_at`. A service whose
+  table was created before this version adds `*OutboxModule.retries()` to a new
+  migration; a new table from `OutboxModule.table()` already has them.
+
+### Fixed
+- The outbox no longer marks an event delivered when a handler failed: it offers it again,
+  waiting 2, 4, 8… seconds up to an hour, and after 10 attempts gives it up with an error
+  in the log.
+- Two processes running the relay no longer publish the same event: each takes the event
+  first with one update that only one of them can win.
+- An event nothing subscribes to is logged as dropped instead of vanishing silently.
+- Delivered events are deleted after 7 days; the table no longer grows forever.
+- The constants module's docstring was a stray string after the imports.
+
 ## [0.5.1] — 2026-11-01
 
 ### Fixed
