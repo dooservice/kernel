@@ -4,8 +4,8 @@ A module lists the ports it `provides` and those it `requires`; the registry boo
 providers first and refuses to start when a requirement has no provider. In
 `on_startup` the provider registers its implementation and the others ask for it by type:
 
-    app.state.ports.provide(PlanLimits, StripePlanLimits())
-    limits = app.state.ports.get(PlanLimits)
+    Ports.of(app).provide(PlanLimits, StripePlanLimits())
+    limits = Ports.of(request.app).get(PlanLimits)
 
 A `default` implementation may be replaced by the one a later module provides; two
 providers of the same port that are not defaults are a mistake, and refused.

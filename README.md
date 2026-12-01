@@ -72,7 +72,7 @@ class BillingModule(Module):
     provides = (PlanLimits,)
 
     async def on_startup(self, app) -> None:
-        app.state.ports.provide(PlanLimits, StripeLimits())
+        Ports.of(app).provide(PlanLimits, StripeLimits())
 
 
 class ProjectsModule(Module):
@@ -181,8 +181,10 @@ missed.
 **Events that must not be lost go through the outbox.** `Outbox.add(event)` writes the
 event in the same transaction as the change it announces, and the outbox module's relay
 publishes it afterwards: either both happen or neither does, and a process that stops
-in between delivers it when it comes back. Include `OutboxModule()` among the modules and
-`OutboxModule.table()` in one of your migrations.
+in between delivers it when it comes back. An event a handler refused is offered again,
+waiting longer each time, and two processes never publish the same one at once.
+Include `OutboxModule()` among the modules and `OutboxModule.table()` in one of your
+migrations; a table created before 0.6.0 needs `OutboxModule.retries()` in a new one.
 
 **Events reach every process** with an event bridge. `RedisEventBridge` (the `redis`
 extra) is a boundary and a bridge at once: an event published in one process reaches the
