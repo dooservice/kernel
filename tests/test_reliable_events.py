@@ -63,6 +63,42 @@ async def test_an_event_in_the_outbox_is_published_once_by_the_relay() -> None:
         await Tortoise.close_connections()
 
 
+class Clumsy(Module):
+    """Refuses the first event it is handed."""
+
+    name = "clumsy"
+
+    def __init__(self) -> None:
+        self.refused = 0
+
+    def subscriptions(self) -> Mapping[type, Handler]:
+        return {Shipped: self.note}
+
+    async def note(self, event: Shipped) -> None:
+        if not self.refused:
+            self.refused += 1
+            raise RuntimeError("not yet")
+
+
+async def test_an_event_a_handler_refused_is_offered_again_and_taken_once() -> None:
+    await Tortoise.init(db_url="sqlite://:memory:", modules={"models": ["dooservice_kernel.outbox"]})
+    await Tortoise.generate_schemas()
+    try:
+        warehouse, clumsy = Warehouse(), Clumsy()
+        events = ModuleRegistry([warehouse, clumsy]).events()
+        outbox, other_process = Outbox(events), Outbox(events)
+
+        await outbox.add(Shipped(5))
+        assert (await outbox.relay(), await other_process.relay()) == (1, 0)
+        await OutboxModel.all().update(available_at=None)
+        assert await outbox.relay() == 1
+
+        row = await OutboxModel.get()
+        assert (row.attempts, row.delivered_at is not None, warehouse.shipped) == (2, True, [5, 5])
+    finally:
+        await Tortoise.close_connections()
+
+
 @needs_redis
 async def test_an_event_published_in_one_process_reaches_the_other_and_not_itself_twice() -> None:
     channel = f"test.{uuid.uuid4().hex}"

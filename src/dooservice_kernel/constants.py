@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 from string import ascii_letters, ascii_lowercase, digits
 
@@ -40,6 +41,15 @@ MIGRATIONS_TABLE = "tortoise_migrations"
 TABLE = "kernel_outbox"
 RELAY_EVERY_SECONDS = 1.0
 BATCH = 100
+#: Times the relay offers an event before it gives up on it and logs it as lost.
+OUTBOX_MAX_ATTEMPTS = 10
+#: How long a relay owns the events it took: another process takes them only after, if it stopped.
+OUTBOX_LEASE_SECONDS = 300
+#: The longest wait between two offers of an event its handlers refused; the wait doubles up to it.
+OUTBOX_RETRY_CAP_SECONDS = 3600
+#: How long a delivered event stays in the table, to look into what happened.
+OUTBOX_KEEP_DELIVERED = timedelta(days=7)
+OUTBOX_CLEANUP_EVERY_SECONDS = 3600
 
 SEPARATOR = "__"
 FROM_FILE = "file"
