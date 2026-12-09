@@ -6,6 +6,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from tortoise import Tortoise
 
 from .constants import APP_LABEL, SQLITE_PRAGMAS
+from .schemas import SchemaApp
 
 
 class SqlitePragmas:
@@ -27,12 +28,16 @@ class SqlitePragmas:
 
 class DatabaseEngine:
     """Owns the Tortoise lifecycle. Schema creation goes through migrations in production;
-    `create_schemas` exists only for the test harness."""
+    `create_schemas` exists only for the test harness. `apps` are the schemas modules keep
+    apart from the application's own, on the same connection."""
 
-    def __init__(self, url: str, model_modules: Sequence[str], migrations: str = "") -> None:
+    def __init__(
+        self, url: str, model_modules: Sequence[str], migrations: str = "", apps: Sequence[SchemaApp] = ()
+    ) -> None:
         self.url = url
         self.model_modules = list(model_modules)
         self.migrations = migrations
+        self.apps = tuple(apps)
 
     def tortoise_config(self) -> dict:
         return {
@@ -43,6 +48,7 @@ class DatabaseEngine:
                     "default_connection": "default",
                     **({"migrations": self.migrations} if self.migrations else {}),
                 },
+                **{app.label: app.tortoise_entry() for app in self.apps},
             },
         }
 

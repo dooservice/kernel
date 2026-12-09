@@ -8,6 +8,7 @@ from fastapi import APIRouter, FastAPI
 from .boot_order import BootOrder
 from .events import EventBridge, Events, Handler
 from .ports import MissingPortError, Ports
+from .schemas import Schema, SchemaApp
 
 
 class Listener(Protocol):
@@ -26,6 +27,8 @@ class Module:
     routers: Sequence[APIRouter] = ()
     root_routers: Sequence[APIRouter] = ()
     orm_model_modules: Sequence[str] = ()
+    #: The app its tables live in when not the application's own; see `schemas`.
+    schema: Schema | None = None
     config_sections: Sequence[type] = ()
     provides: Sequence[type] = ()
     requires: Sequence[type] = ()
@@ -55,10 +58,20 @@ class ModuleRegistry:
         self.modules = tuple(BootOrder(modules).resolve())
 
     def orm_model_modules(self) -> list[str]:
+        """The models of the application's own schema: those of every module that names none."""
         collected: list[str] = []
         for module in self.modules:
-            collected.extend(module.orm_model_modules)
+            if module.schema is None:
+                collected.extend(module.orm_model_modules)
         return collected
+
+    def schema_apps(self) -> list[SchemaApp]:
+        """The other schemas, each with the models of every module in it, in boot order."""
+        models: dict[Schema, list[str]] = {}
+        for module in self.modules:
+            if module.schema is not None:
+                models.setdefault(module.schema, []).extend(module.orm_model_modules)
+        return [SchemaApp(schema.app, tuple(found), schema.migrations) for schema, found in models.items()]
 
     def config_sections(self) -> list[type]:
         """The struct of every configuration section the modules read, once each."""
