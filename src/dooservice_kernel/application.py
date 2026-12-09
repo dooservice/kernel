@@ -54,7 +54,12 @@ class ApplicationBuilder:
         self.extensions = tuple(extensions)
         self.bridge = bridge
         self.profile = profile or Profile()
-        self.engine = DatabaseEngine(config.database.url, self.registry.orm_model_modules(), self.profile.migrations)
+        self.engine = DatabaseEngine(
+            config.database.url,
+            self.registry.orm_model_modules(),
+            self.profile.migrations,
+            self.registry.schema_apps(),
+        )
 
     def build(self) -> FastAPI:
         app = FastAPI(
@@ -106,7 +111,7 @@ class ApplicationBuilder:
                 await boundary.connect()
                 started.push_async_callback(boundary.close)
             if not self.use_generated_schemas:
-                await MigrationRunner(self.engine, self.profile.baseline).ensure_schema()
+                await MigrationRunner(self.engine, self.profile.baseline, self.profile.squash).ensure_schema()
             await self.engine.init()
             started.push_async_callback(self.engine.close)
             if self.use_generated_schemas:

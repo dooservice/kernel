@@ -37,6 +37,8 @@ HEX_CHARACTERS = frozenset(digits + "abcdef")
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s"
 
 MIGRATIONS_TABLE = "tortoise_migrations"
+#: The first migration of every chain, the one a squash records without running.
+INITIAL_MIGRATION = "0001_initial"
 
 TABLE = "kernel_outbox"
 RELAY_EVERY_SECONDS = 1.0

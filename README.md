@@ -106,6 +106,15 @@ modules = ModuleDiscovery().installed()
 `enabled = ["shop", "ledger"]` keeps only those, `disabled = ["ledger"]` takes one out,
 and a name that matches no module is refused.
 
+A plugin's tables can live apart, in a Tortoise app with a migration chain of its own, so
+installing the package adds them and leaving it out leaves none behind:
+
+```python
+class ShopModule(Module):
+    orm_model_modules = ("shop.models",)
+    schema = Schema(app="shop", migrations="shop.migrations")
+```
+
 ### Each module brings its own configuration
 
 The configuration is one TOML file. The kernel reads its four sections, `[server]`,
@@ -275,7 +284,10 @@ Tortoise ORM with its native migrations, run at startup, on **SQLite or PostgreS
 `postgres` extra); the tests run against both. A **baseline** lets a database
 that predates migrations adopt them: when its sentinel table is there and the migrations
 table is not, the first migration is stamped as applied without running any SQL, so
-existing data is never touched. Tests can skip migrations and generate the schema
+existing data is never touched. A **squash** replaces a long chain with a new
+`0001_initial`: `Profile(squash=Squash(through="0137_last_old_one"))` makes a database that
+recorded that last old migration forget the old ones and record the first of every chain
+without running it, and refuses one that stopped short of it. Tests can skip migrations and generate the schema
 (`use_generated_schemas=True`). `UnitOfWork.atomic()` wraps writes that span tables.
 
 ### Errors that know their HTTP answer

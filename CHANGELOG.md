@@ -2,6 +2,16 @@
 
 All notable changes to `dooservice-kernel` are documented here.
 
+## [0.7.0] — 2026-12-09
+
+### Added
+- `Module.schema`: a module's tables can live in a Tortoise app of their own, with their own
+  migration chain. `ModuleRegistry.schema_apps()` lists them and `DatabaseEngine` configures
+  them beside the application's own.
+- `Squash` and `Profile.squash`: a squashed migration chain is adopted by a database that
+  recorded its last old migration, without running any SQL; one that stopped short of it is
+  refused with `SquashGapError`.
+
 ## [0.6.0] — 2026-12-01
 
 ### Changed
