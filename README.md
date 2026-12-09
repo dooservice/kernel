@@ -420,3 +420,6 @@ follow [SECURITY.md](SECURITY.md).
 ## License
 
 [Apache License 2.0](LICENSE).
+
+"Dooservice" and its logo are trademarks and are not covered by the license: see
+[TRADEMARK.md](TRADEMARK.md). Contributions require the [Contributor License Agreement](CLA.md).
