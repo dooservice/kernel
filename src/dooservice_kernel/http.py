@@ -19,6 +19,13 @@ class Schema(BaseModel):
     model_config = ConfigDict(from_attributes=True, extra="forbid")
 
 
+class Response(Schema):
+    """A response body whose every field is always sent: a field with a default is still in the
+    body, so the OpenAPI marks it required and generated clients do not have to guess."""
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid", json_schema_serialization_defaults_required=True)
+
+
 class FieldProblem(Schema):
     """One field a request got wrong: where it is, as `email` or `window.start_hour`, and
     the code the panel words it with, as `invalid_email` or `string_too_short`."""
