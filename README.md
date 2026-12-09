@@ -341,6 +341,18 @@ ApplicationBuilder(config, modules, extensions=[Metrics(), Tracing()])
 - `OtpGenerator` and `TokenGenerator`: one-time codes and URL-safe tokens.
 - `Throttle`: how many attempts per key in a window, for passwords and codes, kept in
   memory; `RedisThrottle` (the `redis` extra) shares the counts between processes.
+- `ClientAddress.of(request)`: the caller's address from the one header the edge in front
+  sets (`[network] client_address_header`), never `X-Forwarded-For`, which the caller
+  writes. Register `NetworkConfig` among the application's sections.
+- `WebHardening(config)`: an extension that refuses unsafe requests from a foreign Origin
+  and bodies over 2 MB, adds HSTS, CSP, Referrer-Policy and Permissions-Policy, and closes
+  `/docs` outside debug.
+
+### Lists and responses
+
+- `PageCursor`: where the next page of a newest-first list starts, as an opaque text; the
+  key of the last row breaks ties between rows of the same moment.
+- `Response`: a body whose every field is always sent, so the OpenAPI marks each required.
 
 ### Request field types
 

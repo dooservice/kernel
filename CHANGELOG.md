@@ -2,6 +2,20 @@
 
 All notable changes to `dooservice-kernel` are documented here.
 
+## [0.8.0] — 2026-12-09
+
+### Added
+- `dooservice_kernel.network`: `NetworkConfig` (`[network] client_address_header`) and
+  `ClientAddress.of(request)`, the caller's address from the header the edge sets.
+- `dooservice_kernel.hardening.WebHardening`: Origin check for unsafe methods, a body
+  limit, security headers and closed documentation outside debug, as an extension.
+- `dooservice_kernel.paging`: `PageCursor` and `UnreadableCursorError`.
+- `dooservice_kernel.http.Response`: a body whose fields are always sent.
+
+### Removed
+- `dooservice_kernel.throttle.ClientAddress`, which trusted `X-Forwarded-For`. Use
+  `dooservice_kernel.network.ClientAddress.of`.
+
 ## [0.7.0] — 2026-12-09
 
 ### Added
