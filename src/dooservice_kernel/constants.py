@@ -61,3 +61,24 @@ PROBLEM_CONTENT_TYPE = "application/problem+json"
 CHANNEL = "dooservice_kernel.events"
 
 PREFIX = "dooservice_kernel:throttle:"
+
+#: Two years, subdomains included.
+HSTS_VALUE = "max-age=63072000; includeSubDomains"
+#: An API answers JSON and redirects; nothing it returns runs scripts or is framed.
+API_CONTENT_SECURITY_POLICY = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+#: Nothing an API returns uses a device.
+PERMISSIONS_POLICY = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), usb=()"
+#: Links out of an API answer carry no URL, which may hold an id or a token.
+REFERRER_POLICY = "no-referrer"
+#: Closed outside debug.
+DOCUMENTATION_PATHS = frozenset({"/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"})
+#: The only methods whose Origin is checked.
+UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+#: Well above any form or webhook an API takes.
+MAX_BODY_BYTES = 2_000_000
+#: The code of an unsafe request refused for its Origin.
+ORIGIN_NOT_ALLOWED = "origin_not_allowed"
+#: The code of a request refused for a body over `MAX_BODY_BYTES`.
+BODY_TOO_LARGE = "body_too_large"
+#: IPv6 with an IPv4 tail included.
+MAX_ADDRESS_LENGTH = 45

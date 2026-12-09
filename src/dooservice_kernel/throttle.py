@@ -3,8 +3,6 @@ from __future__ import annotations
 from collections.abc import Callable
 import time
 
-from fastapi import Request
-
 from .errors import RateLimitedError
 
 
@@ -42,14 +40,3 @@ class Throttle:
 
     def forget_older_than(self, cutoff: float) -> None:
         self.hits = {key: moments for key, moments in self.hits.items() if moments and moments[-1] >= cutoff}
-
-
-class ClientAddress:
-    """Who is asking, as far as a throttle can tell."""
-
-    @staticmethod
-    def client_address(request: Request) -> str:
-        """The address a request came from. Behind the proxy, the one it put first in
-        `X-Forwarded-For`; the proxy replaces whatever the client sent there."""
-        forwarded = request.headers.get("x-forwarded-for", "")
-        return forwarded.split(",")[0].strip() or (request.client.host if request.client else "")
